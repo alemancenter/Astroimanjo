@@ -25,7 +25,7 @@ export const GET: APIRoute = async ({ request, cookies, locals }) => {
 		}
 		const users = (Array.isArray(json?.data) ? json.data : [])
 			.filter((user: any) => String(user.id) !== String(currentUser?.id || ''))
-			.map((user: any) => ({ id: user.id, name: user.name, email: user.email }));
+			.map((user: any) => ({ id: user.id, name: user.name }));
 		return Response.json({ success: true, data: users });
 	} catch {
 		return Response.json({ success: false, data: [] }, { status: 502 });

@@ -6,7 +6,11 @@ import path from 'node:path';
 import { compareContracts, extractFrontendRequests } from '../scripts/check-api-contract.mjs';
 import { assertNoClientSecret } from '../scripts/assert-no-client-secret.mjs';
 
-test('every extracted frontend backend request matches a registered Go route and method', () => {
+// The backend is a separate repository, so CI may not have it. Point BACKEND_ROUTES_DIR at
+// back/internal/routes to run this check.
+const backendRoutes = process.env.BACKEND_ROUTES_DIR || path.join(process.cwd(), 'back', 'internal', 'routes');
+
+test('every extracted frontend backend request matches a registered Go route and method', { skip: !fs.existsSync(backendRoutes) && 'backend source not available' }, () => {
 	const { frontend, backend, missing, unresolved } = compareContracts();
 	assert.ok(frontend.length > 100, `expected broad frontend coverage, found ${frontend.length}`);
 	assert.ok(backend.length > 100, `expected broad backend coverage, found ${backend.length}`);

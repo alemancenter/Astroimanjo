@@ -37,7 +37,7 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
-    "fast-uri": "3.1.7"
+    "fast-uri": "^3.1.9"
   },
   "allowScripts": {
     "esbuild@0.28.1": true

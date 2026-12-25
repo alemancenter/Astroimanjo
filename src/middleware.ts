@@ -5,6 +5,8 @@ import { DEFAULT_COUNTRY_ID, getCountryByCode, getCountryById, isValidCountryId,
 import { apiFetch } from './lib/api';
 import { getCurrentUser, isAdmin } from './lib/auth';
 import { runWithRequestContext } from './lib/request-context';
+import { visitorIp } from './lib/client-ip';
+import { staleSessionCookieHeaders } from './lib/session-policy';
 
 const COUNTRY_COOKIE = 'country_id';
 const COUNTRY_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
@@ -70,11 +72,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// clientAddress throws outright on prerendered routes, and Astro.request.headers logs a
 	// build-time warning there too (no real per-visitor request exists during static
 	// generation) — same guard shape as the cookie read below.
-	const clientIp = context.isPrerendered ? '' : context.clientAddress;
+	const clientIp = context.isPrerendered ? '' : visitorIp(context.request.headers, context.clientAddress);
 	const userAgent = context.isPrerendered ? '' : (context.request.headers.get('user-agent') ?? '');
 	const referer = context.isPrerendered ? '' : (context.request.headers.get('referer') ?? '');
 	const page = context.isPrerendered ? '' : context.url.pathname;
 	const response = await runWithRequestContext({ clientIp, userAgent, referer, page }, () => handleRequest(context, next));
+	if (!context.isPrerendered) {
+		for (const header of staleSessionCookieHeaders(context.cookies.headers(), import.meta.env.PUBLIC_SITE_URL ?? '')) {
+			response.headers.append('Set-Cookie', header);
+		}
+	}
 	// Applied here, around every return path out of handleRequest (the CSRF 403, the
 	// maintenance 503, redirects, the normal page render), so no response can accidentally skip it.
 	return applySecurityHeaders(response);

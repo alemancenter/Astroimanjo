@@ -8,6 +8,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
 	google_auth_failed: 'تعذر تسجيل الدخول عبر Google، يرجى المحاولة مرة أخرى.',
 	facebook_auth_failed: 'تعذر تسجيل الدخول عبر Facebook، يرجى المحاولة مرة أخرى.',
 	registration_disabled: 'تسجيل الحسابات الجديدة موقوف حاليًا.',
+	email_required: 'لم يصلنا بريد إلكتروني مؤكد من حسابك. اسمح بمشاركة البريد أو أنشئ حسابًا بالبريد وكلمة المرور.',
 	login_failed: 'تعذر تسجيل الدخول، يرجى المحاولة مرة أخرى.',
 	session_failed: 'تعذر بدء الجلسة، يرجى المحاولة مرة أخرى.',
 };

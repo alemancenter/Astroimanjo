@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 interface RequestContext {
-	/** The real visitor's IP, from Astro.clientAddress (see middleware.ts). Empty on
+	/** The real visitor's IP, from Nginx (see client-ip.ts). Empty on
 	 * prerendered routes, where there's no real per-visitor request to read it from. */
 	clientIp: string;
 	/** The real visitor's browser User-Agent. Node's fetch() never forwards headers from an

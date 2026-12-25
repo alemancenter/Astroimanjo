@@ -131,7 +131,7 @@ test('invalid refresh clears session while transient refresh preserves it', asyn
 	}
 });
 
-test('logout forwards the access cookie and always clears local session cookies', async () => {
+test('logout forwards both session cookies and always clears local session cookies', async () => {
 	const server = await createServer({ configFile: false, server: { middlewareMode: true }, appType: 'custom' });
 	const originalFetch = globalThis.fetch;
 	try {
@@ -143,7 +143,7 @@ test('logout forwards the access cookie and always clears local session cookies'
 			throw new Error('simulated backend outage');
 		};
 		const response = await route.POST({ cookies, locals: { countryId: '1' }, redirect });
-		assert.equal(forwardedCookie, 'token=logout-access');
+		assert.equal(forwardedCookie, 'token=logout-access; refresh_token=logout-refresh');
 		assert.deepEqual(cookies.deletes.map(({ name }) => name).sort(), ['refresh_token', 'token']);
 		assert.equal(response.headers.get('location'), '/');
 	} finally {
