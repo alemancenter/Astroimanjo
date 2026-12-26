@@ -48,7 +48,7 @@ if (hasQuery) {
 		// this is a broad "find anything" search, not a single paginated listing.
 		const [articlesResult, postsResult] = await Promise.all([
 			apiFetch<any[]>('/articles', { countryId, params: { q, page: 1, per_page: 9 } }),
-			apiFetch<any[]>('/posts', { countryId, params: { search: q, page: 1, per_page: 9 } }),
+			apiFetch<any[]>('/posts', { countryId, params: { kind: 'all', search: q, page: 1, per_page: 9 } }),
 		]);
 		ok = articlesResult.ok || postsResult.ok;
 		errorMessage = articlesResult.message || postsResult.message;
@@ -111,7 +111,7 @@ const totalResults = articles.length + posts.length;
 					)}
 					{posts.length > 0 && (
 						<div>
-							<h2 class="mb-6 text-xl font-extrabold text-graphite-950 dark:text-white">المنشورات</h2>
+							<h2 class="mb-6 text-xl font-extrabold text-graphite-950 dark:text-white">المنشورات والأخبار</h2>
 							<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 								{posts.map((post: any, i: number) => (
 									<PostCard post={post} href={`/${countryCode}/posts/${post.id}`} index={i} />

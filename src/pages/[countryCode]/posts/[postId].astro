@@ -23,10 +23,17 @@ const [result, settingsResult, seoResult] = await Promise.all([
 	apiFetch<any>(`/seo/post/${postId}`, { countryId }),
 ]);
 const post = result.data;
+const isNews = post?.kind === 'news';
+// Where this item belongs: the news list, or the sections.
+const parent = isNews
+	? { label: 'الأخبار', href: `/${countryCode}/news` }
+	: { label: 'الأقسام التعليمية', href: `/${countryCode}/categories` };
 const seo = seoResult.ok ? seoResult.data : null;
 if (!result.ok || !post) applyNotFoundStatus(Astro, result);
 
 const settings = settingsResult.data ?? {};
+// A section page lists posts only, so news does not lead to one.
+const category = isNews ? undefined : post?.category;
 const imageSrc = assetUrl(post?.image, 1200);
 const seoOGImage = assetUrl(seo?.og_image?.trim(), 1200) || imageSrc || undefined;
 const seoTwitterImage = assetUrl(seo?.twitter_image?.trim(), 1200) || seoOGImage;
@@ -66,7 +73,7 @@ const authorProfile = authorResult?.ok ? authorResult.data : null;
 const authorSchema = authorProfile ? { '@type':'Person', name:authorProfile.public_name, description:authorProfile.biography||undefined, url:authorProfile.profile_url||undefined, image:authorProfile.image_url||undefined, jobTitle:authorProfile.headline||undefined, worksFor:authorProfile.employer?{'@type':'Organization',name:authorProfile.employer}:undefined, alumniOf:authorProfile.education?{'@type':'EducationalOrganization',name:authorProfile.education}:undefined, hasCredential:authorProfile.credentials?{'@type':'EducationalOccupationalCredential',name:authorProfile.credentials}:undefined, award:authorProfile.awards||undefined, knowsAbout:(()=>{try{return JSON.parse(authorProfile.knows_about_json||'[]')}catch{return undefined}})(), sameAs:(()=>{try{return Object.values(JSON.parse(authorProfile.social_links_json||'{}'))}catch{return undefined}})() } : post?.author?.name ? { '@type': 'Person', name: post.author.name } : { '@type': 'Organization', name: siteName };
 const automaticSchemaType = ['Article', 'NewsArticle', 'BlogPosting'].includes(seo?.schema_type)
 	? seo.schema_type
-	: 'Article';
+	: isNews ? 'NewsArticle' : 'Article';
 const jsonLd = post ? [
 	{
 		'@context': 'https://schema.org', '@type': automaticSchemaType, headline: post.title, description,
@@ -78,9 +85,9 @@ const jsonLd = post ? [
 	{
 		'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
 			{ '@type': 'ListItem', position: 1, name: 'الرئيسية', item: siteOrigin },
-			{ '@type': 'ListItem', position: 2, name: 'الأقسام', item: `${siteOrigin}/${countryCode}/categories` },
-			...(post.category ? [{ '@type': 'ListItem', position: 3, name: post.category.name, item: `${siteOrigin}/${countryCode}/posts/category/${post.category.id}` }] : []),
-			{ '@type': 'ListItem', position: post.category ? 4 : 3, name: post.title },
+			{ '@type': 'ListItem', position: 2, name: isNews ? parent.label : 'الأقسام', item: `${siteOrigin}${parent.href}` },
+			...(category ? [{ '@type': 'ListItem', position: 3, name: category.name, item: `${siteOrigin}/${countryCode}/posts/category/${category.id}` }] : []),
+			{ '@type': 'ListItem', position: category ? 4 : 3, name: post.title },
 		],
 	},
 ] : undefined;
@@ -101,11 +108,11 @@ const effectiveJsonLd = seo?.schema_json && jsonLd ? [...jsonLd, seo.schema_json
 				<div class="pointer-events-none absolute -right-32 -top-44 size-[30rem] rounded-full bg-royal-100/60 blur-3xl dark:bg-royal-900/20" aria-hidden="true"></div>
 				<div class="container-shell relative grid max-w-7xl items-center gap-8 py-9 sm:py-12 lg:grid-cols-[minmax(0,1fr)_28rem] lg:py-14">
 					<div class="min-w-0">
-						<a href={post.category ? `/${countryCode}/posts/category/${post.category.id}` : `/${countryCode}/categories`} class="mb-4 inline-flex items-center gap-2 rounded-full border border-royal-100 bg-royal-50 px-3 py-1.5 text-xs font-extrabold text-royal-700 transition hover:border-royal-300 dark:border-royal-900 dark:bg-royal-950 dark:text-royal-200">{post.category?.name || 'منشور تعليمي'}</a>
+						<a href={category ? `/${countryCode}/posts/category/${category.id}` : parent.href} class="mb-4 inline-flex items-center gap-2 rounded-full border border-royal-100 bg-royal-50 px-3 py-1.5 text-xs font-extrabold text-royal-700 transition hover:border-royal-300 dark:border-royal-900 dark:bg-royal-950 dark:text-royal-200">{isNews ? 'خبر' : category?.name || 'منشور تعليمي'}</a>
 						<h1 class="max-w-4xl text-3xl font-black leading-[1.45] tracking-tight text-graphite-950 sm:text-4xl lg:text-[2.65rem] dark:text-white">{post.title}</h1>
 						{description && <p class="mt-4 max-w-3xl text-sm font-medium leading-8 text-graphite-600 sm:text-base dark:text-graphite-300">{description}</p>}
 						<div class="mt-6 flex flex-wrap items-center gap-3">
-							<a href="#post-content-start" class="btn-primary">قراءة المنشور<svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" /></svg></a>
+							<a href="#post-content-start" class="btn-primary">{isNews ? 'قراءة الخبر' : 'قراءة المنشور'}<svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" /></svg></a>
 							<button type="button" data-copy-post class="btn-outline"><svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 13a5 5 0 0 0 7.07.07l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15M14 11a5 5 0 0 0-7.07-.07l-2 2A5 5 0 0 0 12 20l1.15-1.15" /></svg><span data-copy-label>نسخ الرابط</span></button>
 						</div>
 						<div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold text-graphite-500 dark:text-graphite-400">
@@ -125,8 +132,8 @@ const effectiveJsonLd = seo?.schema_json && jsonLd ? [...jsonLd, seo.schema_json
 			</header>
 
 			<Breadcrumbs items={[
-				{ label: 'الأقسام التعليمية', href: `/${countryCode}/categories` },
-				...(post.category ? [{ label: post.category.name, href: `/${countryCode}/posts/category/${post.category.id}` }] : []),
+				parent,
+				...(category ? [{ label: category.name, href: `/${countryCode}/posts/category/${category.id}` }] : []),
 				{ label: post.title },
 			]} />
 
@@ -137,7 +144,7 @@ const effectiveJsonLd = seo?.schema_json && jsonLd ? [...jsonLd, seo.schema_json
 					<main class="contents lg:block lg:min-w-0">
 						<section id="post-content-start" class="order-1 scroll-mt-28 overflow-hidden rounded-2xl border border-graphite-200 bg-white shadow-soft dark:border-graphite-700 dark:bg-graphite-900" aria-labelledby="post-content-heading">
 							<header class="flex items-center justify-between gap-4 border-b border-graphite-200 bg-gradient-to-l from-royal-50 via-white to-emerald-brand-50 px-5 py-4 dark:border-graphite-700 dark:from-royal-950/50 dark:via-graphite-900 dark:to-emerald-brand-950/30 sm:px-7">
-								<div class="flex items-center gap-3"><span class="flex size-9 items-center justify-center rounded-xl bg-royal-600 text-white"><svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h10l4 4v12H5zM8 12h8m-8 4h6" /></svg></span><div><span class="block text-[10px] font-extrabold text-royal-600 dark:text-royal-300">تفاصيل المنشور</span><h2 id="post-content-heading" class="text-sm font-black text-graphite-950 sm:text-base dark:text-white">المحتوى</h2></div></div>
+								<div class="flex items-center gap-3"><span class="flex size-9 items-center justify-center rounded-xl bg-royal-600 text-white"><svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h10l4 4v12H5zM8 12h8m-8 4h6" /></svg></span><div><span class="block text-[10px] font-extrabold text-royal-600 dark:text-royal-300">{isNews ? 'تفاصيل الخبر' : 'تفاصيل المنشور'}</span><h2 id="post-content-heading" class="text-sm font-black text-graphite-950 sm:text-base dark:text-white">المحتوى</h2></div></div>
 								<span class="hidden rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-graphite-500 shadow-sm sm:block dark:bg-graphite-800 dark:text-graphite-300">{wordCount.toLocaleString('ar-JO')} كلمة</span>
 							</header>
 							<div class="article-content prose-edu overflow-x-auto px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10" set:html={sanitizeRichContent(post.content)} />
@@ -175,7 +182,7 @@ const effectiveJsonLd = seo?.schema_json && jsonLd ? [...jsonLd, seo.schema_json
 						)}
 
 						<aside class="order-4 mt-7 space-y-5 lg:mt-0">
-							<section class="surface-card overflow-hidden"><header class="flex items-center gap-2 border-b border-graphite-200 bg-graphite-50 px-5 py-4 dark:border-graphite-700 dark:bg-graphite-800/60"><svg class="size-4 text-royal-600 dark:text-royal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16v14H4zM8 9h8m-8 4h8" /></svg><h2 class="text-sm font-extrabold text-graphite-950 dark:text-white">معلومات المنشور</h2></header><dl class="divide-y divide-graphite-100 px-5 text-sm dark:divide-graphite-800">
+							<section class="surface-card overflow-hidden"><header class="flex items-center gap-2 border-b border-graphite-200 bg-graphite-50 px-5 py-4 dark:border-graphite-700 dark:bg-graphite-800/60"><svg class="size-4 text-royal-600 dark:text-royal-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16v14H4zM8 9h8m-8 4h8" /></svg><h2 class="text-sm font-extrabold text-graphite-950 dark:text-white">{isNews ? 'معلومات الخبر' : 'معلومات المنشور'}</h2></header><dl class="divide-y divide-graphite-100 px-5 text-sm dark:divide-graphite-800">
 								{post.category?.name && <div class="flex items-start justify-between gap-4 py-3"><dt class="text-graphite-500 dark:text-graphite-400">القسم</dt><dd class="text-left font-extrabold text-graphite-900 dark:text-white">{post.category.name}</dd></div>}
 								<div class="flex items-start justify-between gap-4 py-3"><dt class="text-graphite-500 dark:text-graphite-400">تاريخ النشر</dt><dd class="text-left font-extrabold text-graphite-900 dark:text-white">{formatDate(publishedAt)}</dd></div>
 								{wasUpdated && <div class="flex items-start justify-between gap-4 py-3"><dt class="text-graphite-500 dark:text-graphite-400">آخر تحديث</dt><dd class="text-left font-extrabold text-graphite-900 dark:text-white">{formatDate(updatedAt)}</dd></div>}

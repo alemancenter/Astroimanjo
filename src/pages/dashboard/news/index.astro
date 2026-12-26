@@ -1,0 +1,15 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import DashboardAlert from '../../../components/ui/DashboardAlert.astro';
+import PostList from '../../../components/dashboard/PostList.astro';
+import { requireDashboard } from '../../../lib/auth';
+
+const guard = await requireDashboard(Astro, 'manage posts');
+if ('redirect' in guard) return guard.redirect;
+const { user } = guard;
+---
+
+<DashboardLayout title="إدارة الأخبار" user={user}>
+	<DashboardAlert />
+	<PostList kind="news" />
+</DashboardLayout>

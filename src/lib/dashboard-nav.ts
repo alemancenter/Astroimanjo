@@ -18,6 +18,7 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
 	{ label: 'التحليلات', href: '/dashboard/analytics', group: 'الرئيسية', icon: 'analytics', permission: ['manage monitoring', 'manage performance'] },
 	{ label: 'إدارة المقالات', href: '/dashboard/articles', group: 'المحتوى', icon: 'article', permission: 'manage articles' },
 	{ label: 'إدارة المنشورات', href: '/dashboard/posts', group: 'المحتوى', icon: 'post', permission: 'manage posts' },
+	{ label: 'إدارة الأخبار', href: '/dashboard/news', group: 'المحتوى', icon: 'news', permission: 'manage posts' },
 	{ label: 'إدارة الأقسام', href: '/dashboard/categories', group: 'المحتوى', icon: 'folder', permission: 'manage categories' },
 	{ label: 'مراجعة التعليقات', href: '/dashboard/comments', group: 'المحتوى', icon: 'comments', permission: 'manage comments' },
 	{ label: 'مكتبة الملفات', href: '/dashboard/files', group: 'المحتوى', icon: 'files', permission: 'manage files' },

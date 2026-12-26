@@ -3,15 +3,20 @@ import 'quill/dist/quill.snow.css';
 import { COUNTRIES, getCountryById } from '../../lib/countries';
 import { assetUrl } from '../../lib/assets';
 import ImanSeoPanel from './ImanSeoPanel.astro';
+import { POST_KIND_TEXT, postKind, type PostKind } from '../../lib/post-kind';
 
 interface Props {
 	post?: any;
+	/** What a new item is; an existing one keeps its own kind. */
+	kind?: PostKind;
 	categories: any[];
 	countryId: string;
 	seo?: any;
 }
 
 const { post, categories, countryId, seo } = Astro.props;
+const kind = postKind(post?.kind ?? Astro.props.kind);
+const text = POST_KIND_TEXT[kind];
 const currentCountry = getCountryById(countryId);
 const imageUrl = assetUrl(post?.image_url || post?.image, 480) || '';
 const keywordsValue = typeof post?.keywords === 'string'
@@ -24,13 +29,13 @@ const keywordsValue = typeof post?.keywords === 'string'
 <div class="post-form-page">
 	<header class="post-form-header">
 		<div class="post-form-heading">
-			<a href="/dashboard/posts" class="post-back-button" aria-label="العودة إلى المنشورات">
+			<a href={text.path} class="post-back-button" aria-label={`العودة إلى ${text.many}`}>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m15 18-6-6 6-6" /></svg>
 			</a>
 			<div>
 				<span class="post-eyebrow">إدارة المحتوى</span>
-				<h1>{post?.id ? 'تعديل المنشور' : 'إضافة منشور جديد'}</h1>
-				<p>أنشئ منشورًا منظمًا مع تصنيفه وصورته وبيانات ظهوره في محركات البحث.</p>
+				<h1>{post?.id ? `تعديل ${text.the}` : `إضافة ${text.one} جديد`}</h1>
+				<p>{kind === 'news' ? 'خبر بعنوان واضح وصورة، يظهر في صفحة الأخبار بالموقع وفي التطبيق.' : 'أنشئ منشورًا منظمًا مع تصنيفه وصورته وبيانات ظهوره في محركات البحث.'}</p>
 			</div>
 		</div>
 		<div class="post-country-control">
@@ -44,17 +49,18 @@ const keywordsValue = typeof post?.keywords === 'string'
 
 	<form id="post-editor-form" method="post" action="/api/dashboard/posts/save" enctype="multipart/form-data" class="post-editor-grid">
 		{post?.id && <input type="hidden" name="id" value={post.id} />}
+		<input type="hidden" name="kind" value={kind} />
 
 		<main class="post-main-column">
 			<section class="post-card post-content-card">
 				<div class="post-card-heading">
-					<div><span class="post-step">01</span><h2>محتوى المنشور</h2><p>العنوان والنص الأساسي الذي سيظهر للزائر.</p></div>
+					<div><span class="post-step">01</span><h2>محتوى {text.the}</h2><p>العنوان والنص الأساسي الذي سيظهر للزائر.</p></div>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v5h4M9 13h6m-6 4h4" /></svg>
 				</div>
 
 				<div class="post-field">
 					<div class="post-label-row"><label for="title">العنوان</label><span id="post-title-count">0 / 500</span></div>
-					<input id="title" type="text" name="title" maxlength="500" required value={post?.title ?? ''} placeholder="مثال: إعلان مهم بخصوص موعد الامتحان" />
+					<input id="title" type="text" name="title" maxlength="500" required value={post?.title ?? ''} placeholder={text.titleHint} />
 				</div>
 
 				<div class="post-field post-editor-field">
@@ -74,33 +80,33 @@ const keywordsValue = typeof post?.keywords === 'string'
 					</div>
 					<div id="post-editor-container"></div>
 					<textarea id="content" name="content" hidden>{post?.content ?? ''}</textarea>
-					<div class="post-editor-footer"><span id="post-content-error" class="post-field-error" hidden>يرجى كتابة محتوى المنشور قبل الحفظ.</span><span id="post-word-count">0 كلمة</span></div>
+					<div class="post-editor-footer"><span id="post-content-error" class="post-field-error" hidden>يرجى كتابة المحتوى قبل الحفظ.</span><span id="post-word-count">0 كلمة</span></div>
 				</div>
 			</section>
 
 			<section class="post-card post-seo-card">
 				<div class="post-card-heading">
-					<div><span class="post-step">02</span><h2>تحسين محركات البحث</h2><p>بيانات مختصرة تساعد المنشور على الظهور بصورة أفضل.</p></div>
+					<div><span class="post-step">02</span><h2>تحسين محركات البحث</h2><p>بيانات مختصرة تساعد {text.the} على الظهور بصورة أفضل.</p></div>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M4 18V9m5 9V5m5 13v-6m5 6V3M3 21h18" /></svg>
 				</div>
-				<ImanSeoPanel seo={seo} contentType="post" contentId={post?.id} legacyDescription={post?.meta_description ?? ''} legacyKeywords={keywordsValue} imageAlt={post?.alt ?? ''} includeImageAlt />
+				<ImanSeoPanel seo={seo} contentType="post" defaultSchemaType={kind === 'news' ? 'NewsArticle' : undefined} contentId={post?.id} legacyDescription={post?.meta_description ?? ''} legacyKeywords={keywordsValue} imageAlt={post?.alt ?? ''} includeImageAlt />
 			</section>
 		</main>
 
 		<aside class="post-sidebar">
 			<section class="post-side-card">
-				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h7l2 2h9v11H3V6Z" /></svg></span><div><h2>التصنيف</h2><p>القسم الذي سيظهر فيه المنشور</p></div></div>
+				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h7l2 2h9v11H3V6Z" /></svg></span><div><h2>التصنيف</h2><p>{kind === 'news' ? 'اختياري، فالخبر يظهر في صفحة الأخبار دائمًا' : 'القسم الذي سيظهر فيه المنشور'}</p></div></div>
 				<div class="post-field">
 					<label for="category_id">القسم</label>
-					<select id="category_id" name="category_id" required>
-						<option value="">— اختر القسم —</option>
+					<select id="category_id" name="category_id" required={kind === 'post'}>
+						<option value="">{kind === 'news' ? 'بلا قسم' : '— اختر القسم —'}</option>
 						{categories.map((category: any) => <option value={category.id} selected={String(category.id) === String(post?.category_id ?? '')}>{category.name}</option>)}
 					</select>
 				</div>
 			</section>
 
 			<section class="post-side-card">
-				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m4 17 5-5 4 4 2-2 5 4" /></svg></span><div><h2>الصورة الرئيسية</h2><p>واجهة المنشور عند عرضه</p></div></div>
+				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m4 17 5-5 4 4 2-2 5 4" /></svg></span><div><h2>الصورة الرئيسية</h2><p>واجهة {text.the} عند عرضه</p></div></div>
 				<label class="post-image-drop" for="post-image-input">
 					<img id="post-image-preview" src={imageUrl || undefined} alt="" hidden={!imageUrl} />
 					<span id="post-image-placeholder" hidden={Boolean(imageUrl)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5" /></svg><strong>اختر صورة</strong><small>PNG أو JPG أو WEBP</small></span>
@@ -109,20 +115,20 @@ const keywordsValue = typeof post?.keywords === 'string'
 			</section>
 
 			<section class="post-side-card">
-				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg></span><div><h2>الإعدادات</h2><p>حالة الظهور والتمييز</p></div></div>
+				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></svg></span><div><h2>الإعدادات</h2><p>{kind === 'news' ? 'حالة الظهور' : 'حالة الظهور والتمييز'}</p></div></div>
 				<div class="post-field">
 					<label for="is_active">الحالة</label>
 					<select id="is_active" name="is_active"><option value="true" selected={!post || post?.is_active === true}>منشور</option><option value="false" selected={post?.is_active === false}>مسودة</option></select>
 				</div>
-				<label class="post-featured-option"><input type="checkbox" name="is_featured" checked={post?.is_featured === true} /><span><strong>منشور مميز</strong><small>إبرازه في الواجهة الرئيسية</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6-4.3-4.2 6-.9L12 3Z" /></svg></label>
+				{kind === 'post' && <label class="post-featured-option"><input type="checkbox" name="is_featured" checked={post?.is_featured === true} /><span><strong>منشور مميز</strong><small>إبرازه في الواجهة الرئيسية</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6-4.3-4.2 6-.9L12 3Z" /></svg></label>}
 			</section>
 
 			<section class="post-side-card">
-				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m8.5 12.5 5-5a3 3 0 1 1 4.2 4.2l-7.1 7.1a5 5 0 0 1-7.1-7.1l7.8-7.8" /></svg></span><div><h2>المرفقات</h2><p>ملفات إضافية للمنشور</p></div></div>
+				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m8.5 12.5 5-5a3 3 0 1 1 4.2 4.2l-7.1 7.1a5 5 0 0 1-7.1-7.1l7.8-7.8" /></svg></span><div><h2>المرفقات</h2><p>ملفات إضافية</p></div></div>
 				<label class="post-files-drop" for="post-attachments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5" /></svg><strong>اختر الملفات</strong><small id="post-files-label">يمكن اختيار أكثر من ملف</small><input id="post-attachments" type="file" name="attachments" multiple /></label>
 			</section>
 
-			<button id="post-submit-button" type="submit" class="post-submit-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h12l2 2v14H5V4Zm3 0v6h8V4M8 20v-6h8v6" /></svg><span>{post?.id ? 'حفظ التعديلات' : 'حفظ المنشور'}</span></button>
+			<button id="post-submit-button" type="submit" class="post-submit-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 4h12l2 2v14H5V4Zm3 0v6h8V4M8 20v-6h8v6" /></svg><span>{post?.id ? 'حفظ التعديلات' : `حفظ ${text.the}`}</span></button>
 	</aside>
 	</form>
 </div>
@@ -152,7 +158,7 @@ const keywordsValue = typeof post?.keywords === 'string'
 					},
 				},
 			},
-			placeholder: 'اكتب محتوى المنشور هنا...'
+			placeholder: 'اكتب المحتوى هنا...'
 		});
 		if (contentInput.value) quill.clipboard.dangerouslyPasteHTML(contentInput.value);
 		quill.root.setAttribute('dir', 'rtl');

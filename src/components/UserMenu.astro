@@ -74,7 +74,7 @@ const notificationTone = (typeValue: string) => {
 {
 	variant === 'desktop' ? (
 		currentUser ? (
-			<div class="flex items-center gap-0.5 lg:gap-2">
+			<div class="flex items-center gap-0.5 xl:gap-1">
 				<details class="notification-menu group relative">
 					<summary
 						class="icon-button relative cursor-pointer list-none marker:hidden"
@@ -134,8 +134,8 @@ const notificationTone = (typeValue: string) => {
 						</footer>
 					</section>
 				</details>
-				<details class="dropdown-menu group relative hidden lg:block">
-				<summary class="btn-outline max-w-40 cursor-pointer list-none marker:hidden" title={currentUser.name}>
+				<details class="dropdown-menu group relative hidden xl:block">
+				<summary class="btn-outline max-w-28 !px-2.5 cursor-pointer list-none marker:hidden" title={currentUser.name}>
 					<span class="flex size-7 flex-none items-center justify-center rounded-lg bg-royal-600 text-xs text-white">{currentUser.name.charAt(0)}</span>
 					<span class="truncate">{currentUser.name}</span>
 					<svg class="size-4 flex-none text-graphite-400 transition group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" /></svg>
@@ -179,7 +179,7 @@ const notificationTone = (typeValue: string) => {
 				});
 			</script>
 		) : (
-			<div class="hidden items-center gap-1 lg:flex">
+			<div class="hidden items-center gap-1 xl:flex">
 				<a href="/login" class="btn-ghost px-4">دخول</a>
 				<a href="/register" class="btn-primary px-4">حساب جديد</a>
 			</div>

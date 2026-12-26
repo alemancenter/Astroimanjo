@@ -130,6 +130,7 @@ export interface Article {
 
 export interface Post {
 	id: number;
+	kind?: 'post' | 'news';
 	category_id?: number;
 	title: string;
 	slug: string;
