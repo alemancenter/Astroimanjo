@@ -13,7 +13,6 @@ interface TestsPageInput {
 	semesterName: string;
 	gradeName?: string | null;
 	articleTitles: string[];
-	page: number;
 }
 
 /** Hamza forms and ta marbuta vary between uploads; compare titles without them. */
@@ -38,18 +37,23 @@ const joinArabic = (items: string[]) =>
 const forGrade = (gradeName: string) =>
 	gradeName.startsWith('ال') ? ` لل${gradeName.slice(2)}` : ` - ${gradeName}`;
 
-export function buildTestsPageSeo({ countryCode, subjectName, semesterName, gradeName, articleTitles, page }: TestsPageInput) {
+/** "الرياضيات للصف السادس" */
+export function subjectForGrade({ countryCode, subjectName, gradeName }: Pick<TestsPageInput, 'countryCode' | 'subjectName' | 'gradeName'>) {
 	let grade = (gradeName || '').trim();
 	// Jordan numbers grades 1–10 in one sequence, so "الابتدائي" adds length without meaning.
 	// Elsewhere it separates e.g. first primary from first secondary and must stay.
 	if (countryCode === 'jo') grade = grade.replace(/ الابتدائي$/, '');
+	return `${subjectName.trim()}${grade ? forGrade(grade) : ''}`;
+}
+
+export function buildTestsPageSeo({ countryCode, subjectName, semesterName, gradeName, articleTitles }: TestsPageInput) {
 	const semester = semesterName.trim().replace(/^الفصل الدراسي /, 'الفصل ');
-	const topic = `${subjectName.trim()}${grade ? forGrade(grade) : ''}`;
+	const topic = subjectForGrade({ countryCode, subjectName, gradeName });
 
 	const heading = `نماذج امتحانات ${topic} - ${semester}`;
 	const titles = articleTitles.map(normalize);
 	const kinds = KINDS.filter(([, pattern]) => titles.some((title) => pattern.test(title))).map(([label]) => label);
 	const description = `اختبارات ${topic}، ${semester}${kinds.length ? `: ${joinArabic(kinds)}` : ''}. ملفات للتحميل والمراجعة قبل الامتحان.`;
 
-	return { heading, title: page > 1 ? `${heading} - صفحة ${page}` : heading, description };
+	return { heading, description };
 }

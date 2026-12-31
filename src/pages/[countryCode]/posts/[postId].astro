@@ -8,6 +8,7 @@ import Breadcrumbs from '../../../components/ui/Breadcrumbs.astro';
 import ErrorState from '../../../components/ui/ErrorState.astro';
 import { apiFetch, applyNotFoundStatus } from '../../../lib/api';
 import { assetUrl } from '../../../lib/assets';
+import { meaningful, pageDescription } from '../../../lib/page-description';
 import { sanitizeRichContent } from '../../../lib/sanitize-content';
 
 const { postId } = Astro.params;
@@ -42,7 +43,7 @@ const stripHtml = (html = '') => html
 	.replace(/\s+/g, ' ')
 	.trim();
 const plainContent = stripHtml(post?.content || '');
-const description = seo?.description?.trim() || post?.meta_description?.trim() || (plainContent ? `${plainContent.slice(0, 170)}${plainContent.length > 170 ? '…' : ''}` : undefined);
+const description = pageDescription([seo?.description, post?.meta_description], plainContent);
 const wordCount = plainContent ? plainContent.split(/\s+/).filter(Boolean).length : 0;
 const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
 
@@ -90,7 +91,7 @@ const jsonLd = post ? [
 const effectiveJsonLd = seo?.schema_json && jsonLd ? [...jsonLd, seo.schema_json] : jsonLd;
 ---
 
-<Layout title={seo?.title || post?.title || 'المنشور'} description={description} canonical={canonicalUrl} image={seoOGImage} jsonLd={effectiveJsonLd} settings={settings} robots={seo?.robots} ogTitle={seo?.og_title} ogDescription={seo?.og_description} ogImage={seoOGImage} ogType="article" twitterTitle={seo?.twitter_title} twitterDescription={seo?.twitter_description} twitterImage={seoTwitterImage} enableAds={adsEligible}>
+<Layout title={seo?.title || post?.title || 'المنشور'} description={description} canonical={canonicalUrl} image={seoOGImage} jsonLd={effectiveJsonLd} settings={settings} robots={seo?.robots} ogTitle={seo?.og_title} ogDescription={meaningful(seo?.og_description)} ogImage={seoOGImage} ogType="article" twitterTitle={seo?.twitter_title} twitterDescription={meaningful(seo?.twitter_description)} twitterImage={seoTwitterImage} enableAds={adsEligible}>
 	<div id="reading-progress" class="fixed inset-x-0 top-0 z-[70] h-0.5 origin-right scale-x-0 bg-gradient-to-l from-royal-600 via-emerald-brand-600 to-sunset-400" aria-hidden="true"></div>
 
 	{!result.ok || !post ? (

@@ -8,6 +8,8 @@ import { SUBJECT_FILE_CATEGORIES } from '../lib/subject-categories';
 interface Props {
 	countryCode: string;
 	subject: any;
+	/** Subject with its grade; falls back to the subject name. */
+	heading?: string;
 	semesters: any[];
 	schoolClass: any;
 	semestersOk: boolean;
@@ -17,6 +19,7 @@ interface Props {
 const {
 	countryCode,
 	subject,
+	heading = subject?.subject_name,
 	semesters,
 	schoolClass,
 	semestersOk,
@@ -44,7 +47,7 @@ const toneClasses: Record<string, string> = {
 							<svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 3 9 4.5-9 4.5-9-4.5L12 3Zm-7 7v5l7 4 7-4v-5" /></svg>
 							الفصول والتصنيفات
 						</span>
-						<h1 class="text-3xl font-black leading-tight text-graphite-950 sm:text-4xl dark:text-white">{subject.subject_name}</h1>
+						<h1 class="text-3xl font-black leading-tight text-graphite-950 sm:text-4xl dark:text-white">{heading}</h1>
 						<p class="mt-3 text-sm font-medium leading-7 text-graphite-600 sm:text-base dark:text-graphite-300">اختر الفصل الدراسي والتصنيف المطلوب للوصول إلى الخطط، أوراق العمل، الاختبارات، والملفات التعليمية.</p>
 					</div>
 					<a href={`/${countryCode}/articles?class_id=${schoolClass?.id || subject.grade_level}&subject_id=${subject.id}`} class="btn-outline shrink-0 border-royal-200 bg-royal-50 text-royal-700 hover:bg-royal-100 dark:border-royal-800 dark:bg-royal-950 dark:text-royal-200">
