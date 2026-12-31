@@ -24,8 +24,8 @@ interface Props {
 }
 
 const {
-	title,
-	description = 'منصة تعليمية متطورة تجمع الملفات الدراسية والمقالات لجميع الصفوف والمواد.',
+	title: baseTitle,
+	description: baseDescription = 'منصة تعليمية متطورة تجمع الملفات الدراسية والمقالات لجميع الصفوف والمواد.',
 	keywords,
 	canonical,
 	image,
@@ -55,6 +55,11 @@ const effectiveRobots = (() => {
 	const directives = (robots || 'index, follow').split(',').map((item) => item.trim()).filter(Boolean).filter((item) => !['index', 'noindex'].includes(item.toLowerCase()));
 	return ['noindex', ...directives].join(', ');
 })();
+
+// Page 2 onwards has its own canonical (below), so it needs its own title and description too.
+const pageNumber = Number(/^\d{1,6}$/.exec(Astro.url.searchParams.get('page') || '')?.[0] || 1);
+const title = pageNumber > 1 ? `${baseTitle} - صفحة ${pageNumber}` : baseTitle;
+const description = pageNumber > 1 ? `${baseDescription} صفحة ${pageNumber}.` : baseDescription;
 
 const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
 

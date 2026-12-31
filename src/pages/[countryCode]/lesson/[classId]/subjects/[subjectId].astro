@@ -3,6 +3,7 @@ import Layout from '../../../../../layouts/Layout.astro';
 import '../../../../../styles/lesson-pages.css';
 import SubjectDetail from '../../../../../components/SubjectDetail.astro';
 import { apiFetch, applyNotFoundStatus } from '../../../../../lib/api';
+import { buildSubjectPageSeo } from '../../../../../lib/subject-page-seo';
 
 const { classId, subjectId } = Astro.params;
 const countryCode = Astro.locals.countryCode!;
@@ -16,16 +17,20 @@ const subject = semestersResult.data?.subject;
 if (!semestersResult.ok || !subject) applyNotFoundStatus(Astro, semestersResult);
 const siteOrigin = Astro.site ? Astro.site.origin : Astro.url.origin;
 const canonicalUrl = new URL(`/${countryCode}/lesson/subjects/${subjectId}`, siteOrigin).toString();
+const seo = subject
+	? buildSubjectPageSeo({ countryCode, subjectName: subject.subject_name, gradeName: classResult.data?.grade_name })
+	: null;
 ---
 
 <Layout
-	title={subject?.subject_name || 'المادة الدراسية'}
-	description={subject ? `ملفات ومقالات مادة ${subject.subject_name}.` : undefined}
+	title={seo?.title || 'المادة الدراسية'}
+	description={seo?.description}
 	canonical={canonicalUrl}
 >
 	<SubjectDetail
 		countryCode={countryCode}
 		subject={subject}
+		heading={seo?.heading}
 		semesters={semestersResult.data?.semesters ?? []}
 		schoolClass={classResult.data}
 		semestersOk={semestersResult.ok}

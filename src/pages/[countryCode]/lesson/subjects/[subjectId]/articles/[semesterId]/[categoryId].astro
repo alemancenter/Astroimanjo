@@ -49,10 +49,9 @@ const testsSeo = isValid && category.key === 'tests'
 			semesterName: semester.semester_name,
 			gradeName: classResult.data?.grade_name,
 			articleTitles: articles.map((article: any) => String(article?.title || '')),
-			page,
 		})
 	: null;
-const pageTitle = testsSeo ? testsSeo.title : isValid ? `${category.label} - ${subject.subject_name}` : 'التصنيف غير موجود';
+const pageTitle = testsSeo ? testsSeo.heading : isValid ? `${category.label} - ${subject.subject_name}` : 'التصنيف غير موجود';
 const description = testsSeo ? testsSeo.description : isValid ? `ملفات ${category.label} لمادة ${subject.subject_name} - ${semester.semester_name}.` : undefined;
 ---
 

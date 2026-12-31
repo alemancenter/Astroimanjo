@@ -18,16 +18,13 @@ const base = {
 	semesterName: 'الفصل الدراسي الأول',
 	gradeName: 'الصف السادس الابتدائي',
 	articleTitles: [],
-	page: 1,
 };
 
 test('tests listing title names subject, grade and semester', () => load((build) => {
-	assert.equal(build(base).title, 'نماذج امتحانات الرياضيات للصف السادس - الفصل الأول');
-	assert.equal(build({ ...base, page: 2 }).title, 'نماذج امتحانات الرياضيات للصف السادس - الفصل الأول - صفحة 2');
-	assert.equal(build({ ...base, page: 2 }).heading, build(base).heading);
-	assert.equal(build({ ...base, countryCode: 'sa' }).title, 'نماذج امتحانات الرياضيات للصف السادس الابتدائي - الفصل الأول');
-	assert.equal(build({ ...base, gradeName: null }).title, 'نماذج امتحانات الرياضيات - الفصل الأول');
-	assert.equal(build({ ...base, gradeName: 'صف عاشر' }).title, 'نماذج امتحانات الرياضيات - صف عاشر - الفصل الأول');
+	assert.equal(build(base).heading, 'نماذج امتحانات الرياضيات للصف السادس - الفصل الأول');
+	assert.equal(build({ ...base, countryCode: 'sa' }).heading, 'نماذج امتحانات الرياضيات للصف السادس الابتدائي - الفصل الأول');
+	assert.equal(build({ ...base, gradeName: null }).heading, 'نماذج امتحانات الرياضيات - الفصل الأول');
+	assert.equal(build({ ...base, gradeName: 'صف عاشر' }).heading, 'نماذج امتحانات الرياضيات - صف عاشر - الفصل الأول');
 }));
 
 test('description lists only kinds of test present on the page', () => load((build) => {

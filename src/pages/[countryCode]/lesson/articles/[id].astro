@@ -8,6 +8,7 @@ import Breadcrumbs from '../../../../components/ui/Breadcrumbs.astro';
 import ErrorState from '../../../../components/ui/ErrorState.astro';
 import { apiFetch, applyNotFoundStatus } from '../../../../lib/api';
 import { assetUrl } from '../../../../lib/assets';
+import { meaningful, pageDescription } from '../../../../lib/page-description';
 import { sanitizeRichContent } from '../../../../lib/sanitize-content';
 
 const { id } = Astro.params;
@@ -43,7 +44,7 @@ const keywords: any[] = Array.from(
 
 const stripHtml = (html = '') => html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const plainContent = stripHtml(article?.content || '');
-const description = seo?.description?.trim() || article?.meta_description?.trim() || (plainContent ? `${plainContent.slice(0, 170)}${plainContent.length > 170 ? '…' : ''}` : undefined);
+const description = pageDescription([seo?.description, article?.meta_description], plainContent);
 const wordCount = plainContent ? plainContent.split(/\s+/).filter(Boolean).length : 0;
 const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
 const settings = settingsResult.data ?? {};
@@ -131,7 +132,7 @@ const jsonLd = article
 const effectiveJsonLd = seo?.schema_json && jsonLd ? [...jsonLd, seo.schema_json] : jsonLd;
 ---
 
-<Layout title={seo?.title || article?.title || 'المقال'} description={description} canonical={canonicalUrl} image={contentImage} jsonLd={effectiveJsonLd} settings={settings} robots={seo?.robots} ogTitle={seo?.og_title} ogDescription={seo?.og_description} ogImage={seoOGImage} ogType="article" twitterTitle={seo?.twitter_title} twitterDescription={seo?.twitter_description} twitterImage={seoTwitterImage} enableAds={adsEligible}>
+<Layout title={seo?.title || article?.title || 'المقال'} description={description} canonical={canonicalUrl} image={contentImage} jsonLd={effectiveJsonLd} settings={settings} robots={seo?.robots} ogTitle={seo?.og_title} ogDescription={meaningful(seo?.og_description)} ogImage={seoOGImage} ogType="article" twitterTitle={seo?.twitter_title} twitterDescription={meaningful(seo?.twitter_description)} twitterImage={seoTwitterImage} enableAds={adsEligible}>
 	<div id="reading-progress" class="fixed inset-x-0 top-0 z-[70] h-0.5 origin-right scale-x-0 bg-gradient-to-l from-royal-600 via-emerald-brand-600 to-sunset-400" aria-hidden="true"></div>
 
 	{
