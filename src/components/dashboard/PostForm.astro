@@ -9,15 +9,17 @@ interface Props {
 	post?: any;
 	/** What a new item is; an existing one keeps its own kind. */
 	kind?: PostKind;
-	categories: any[];
+	/** Sections, for posts only. */
+	categories?: any[];
 	countryId: string;
 	seo?: any;
 }
 
-const { post, categories, countryId, seo } = Astro.props;
+const { post, categories = [], countryId, seo } = Astro.props;
 const kind = postKind(post?.kind ?? Astro.props.kind);
 const text = POST_KIND_TEXT[kind];
 const currentCountry = getCountryById(countryId);
+const newsUrl = `/${currentCountry.code}/news`;
 const imageUrl = assetUrl(post?.image_url || post?.image, 480) || '';
 const keywordsValue = typeof post?.keywords === 'string'
 	? post.keywords
@@ -94,16 +96,27 @@ const keywordsValue = typeof post?.keywords === 'string'
 		</main>
 
 		<aside class="post-sidebar">
+			{kind === 'news' ? (
 			<section class="post-side-card">
-				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h7l2 2h9v11H3V6Z" /></svg></span><div><h2>التصنيف</h2><p>{kind === 'news' ? 'اختياري، فالخبر يظهر في صفحة الأخبار دائمًا' : 'القسم الذي سيظهر فيه المنشور'}</p></div></div>
+				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" stroke-width="1.8" /></svg></span><div><h2>أين يظهر الخبر؟</h2><p>الأخبار عامة وليس لها أقسام</p></div></div>
+				<ul class="post-news-places">
+					<li><a href={newsUrl} target="_blank" rel="noopener">صفحة الأخبار</a></li>
+					<li>«آخر الأخبار التعليمية» في الصفحة الرئيسية، لأحدث 3 أخبار</li>
+					<li>نتائج البحث وخلاصة RSS</li>
+				</ul>
+			</section>
+			) : (
+			<section class="post-side-card">
+				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 6h7l2 2h9v11H3V6Z" /></svg></span><div><h2>التصنيف</h2><p>القسم الذي سيظهر فيه المنشور</p></div></div>
 				<div class="post-field">
 					<label for="category_id">القسم</label>
-					<select id="category_id" name="category_id" required={kind === 'post'}>
-						<option value="">{kind === 'news' ? 'بلا قسم' : '— اختر القسم —'}</option>
+					<select id="category_id" name="category_id" required>
+						<option value="">— اختر القسم —</option>
 						{categories.map((category: any) => <option value={category.id} selected={String(category.id) === String(post?.category_id ?? '')}>{category.name}</option>)}
 					</select>
 				</div>
 			</section>
+			)}
 
 			<section class="post-side-card">
 				<div class="post-side-heading"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m4 17 5-5 4 4 2-2 5 4" /></svg></span><div><h2>الصورة الرئيسية</h2><p>واجهة {text.the} عند عرضه</p></div></div>
@@ -334,6 +347,7 @@ const keywordsValue = typeof post?.keywords === 'string'
 	.post-side-heading{display:flex;align-items:flex-start;gap:.6rem;margin-bottom:.85rem}.post-side-heading>span{display:grid;width:1.9rem;height:1.9rem;flex:none;place-items:center;border-radius:.45rem;background:#edf4fc;color:#1a4d8f}.post-side-heading svg{width:.95rem;height:.95rem}.post-side-heading h2{margin:0;color:#102a43;font-size:.76rem;font-weight:900}.post-side-heading p{margin:.12rem 0 0;color:var(--post-muted);font-size:.58rem}
 	.post-image-drop{position:relative;display:grid;min-height:9.5rem;cursor:pointer;overflow:hidden;place-items:center;border:1px dashed #afc2d8;border-radius:.6rem;background:#fafcfe;text-align:center}.post-image-drop:hover{border-color:#1a4d8f;background:#f6f9fd}.post-image-drop input,.post-files-drop input{position:absolute;width:1px;height:1px;opacity:0}.post-image-drop img{width:100%;height:10.5rem;object-fit:cover}.post-image-drop>span{display:grid;justify-items:center;gap:.25rem;color:#60758a}.post-image-drop svg,.post-files-drop svg{width:1.25rem;height:1.25rem;color:#1a4d8f}.post-image-drop strong,.post-files-drop strong{font-size:.68rem}.post-image-drop small,.post-files-drop small{color:#8796a8;font-size:.56rem}
 	.post-featured-option{display:flex;cursor:pointer;align-items:center;gap:.55rem;margin-top:.8rem;border:1px solid #dfe6ee;border-radius:.55rem;padding:.6rem}.post-featured-option:has(input:checked){border-color:#e8a244;background:#fffaf2}.post-featured-option input{accent-color:#e8a244}.post-featured-option span{display:grid;flex:1}.post-featured-option strong{font-size:.67rem}.post-featured-option small{color:var(--post-muted);font-size:.56rem}.post-featured-option svg{width:.95rem;height:.95rem;color:#d58c27}
+	.post-news-places{display:grid;gap:.5rem;margin:0;padding-inline-start:1.1rem;color:#35516d;font-size:.72rem;line-height:1.7;list-style:disc}.post-news-places a{color:#1a4d8f;font-weight:800;text-decoration:underline}:global(.dark) .post-news-places{color:#93a4b8}:global(.dark) .post-news-places a{color:#93c5fd}
 	.post-files-drop{position:relative;display:grid;min-height:5.5rem;cursor:pointer;justify-items:center;align-content:center;gap:.2rem;border:1px dashed #afc2d8;border-radius:.55rem;background:#fafcfe}.post-files-drop:hover{border-color:#1a4d8f;background:#f6f9fd}
 	.post-submit-button{display:flex;min-height:2.75rem;width:100%;align-items:center;justify-content:center;gap:.45rem;border:1px solid #16427d;border-radius:.6rem;background:#1a4d8f;padding:.6rem .8rem;color:#fff;font-size:.72rem;font-weight:900;box-shadow:0 2px 4px rgb(26 77 143 / .18)}.post-submit-button:hover{background:#153f76}.post-submit-button:disabled{cursor:wait;opacity:.7}.post-submit-button svg{width:1rem;height:1rem}
 	@keyframes post-spin{to{transform:rotate(360deg)}}

@@ -1,4 +1,5 @@
 ---
+import { postPath } from '../../../lib/post-kind';
 import Layout from '../../../layouts/Layout.astro';
 import '../../../styles/download-page.css';
 import Breadcrumbs from '../../../components/ui/Breadcrumbs.astro';
@@ -39,7 +40,7 @@ const formatSize = (bytes?: number) => {
 const extension = String(file?.file_type || file?.file_name?.split('.').pop() || 'FILE').replace(/^\./, '').toUpperCase();
 const parentTitle = item?.title || item?.name || 'المحتوى المرتبط';
 const parentHref = item?.id
-	? (itemType === 'post' ? `/${countryCode}/posts/${item.id}` : `/${countryCode}/lesson/articles/${item.id}`)
+	? (itemType === 'post' ? postPath(countryCode, item) : `/${countryCode}/lesson/articles/${item.id}`)
 	: `/${countryCode}/classes`;
 const downloadHref = itemType === 'post'
 	? `/api/download/post-file/${file?.id}`

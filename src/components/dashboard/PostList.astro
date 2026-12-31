@@ -12,7 +12,7 @@ const text = POST_KIND_TEXT[kind];
 const token = Astro.cookies.get('token')?.value;
 const params = Astro.url.searchParams;
 const search = params.get('search') || '';
-const categoryId = params.get('category_id') || '';
+const categoryId = kind === 'post' ? params.get('category_id') || '' : '';
 const activeStatus = params.get('is_active') || '';
 const featured = params.get('featured') === '1' ? '1' : '';
 const page = Math.max(1, Number(params.get('page')) || 1);
@@ -31,7 +31,8 @@ const [result, categoriesResult] = await Promise.all([
 			per_page: 20,
 		},
 	}),
-	apiFetchList<any>('/categories', { countryId: Astro.locals.countryId }),
+	// News has no sections.
+	kind === 'post' ? apiFetchList<any>('/categories', { countryId: Astro.locals.countryId }) : { items: [] },
 ]);
 
 const posts = (Array.isArray(result.data) ? result.data : []).map((post: any) => ({
@@ -63,7 +64,7 @@ const hasFilters = Boolean(search || categoryId || activeStatus || featured);
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="m20 20-4-4" /></svg>
 					<input type="search" name="search" value={search} placeholder={`ابحث بعنوان ${text.the}...`} />
 				</label>
-				<label class="posts-select-field"><span>القسم</span><select name="category_id"><option value="">جميع الأقسام</option>{categories.map((category: any) => <option value={category.id} selected={String(category.id) === categoryId}>{category.name}</option>)}</select></label>
+				{kind === 'post' && <label class="posts-select-field"><span>القسم</span><select name="category_id"><option value="">جميع الأقسام</option>{categories.map((category: any) => <option value={category.id} selected={String(category.id) === categoryId}>{category.name}</option>)}</select></label>}
 				<label class="posts-select-field"><span>الحالة</span><select name="is_active"><option value="">جميع الحالات</option><option value="1" selected={activeStatus === '1'}>منشور</option><option value="0" selected={activeStatus === '0'}>مسودة</option></select></label>
 				{kind === 'post' && <label class="posts-select-field"><span>التمييز</span><select name="featured"><option value="">جميع {text.many}</option><option value="1" selected={featured === '1'}>المميزة فقط</option></select></label>}
 				<button type="submit" class="posts-filter-button">تطبيق التصفية</button>
@@ -79,24 +80,24 @@ const hasFilters = Boolean(search || categoryId || activeStatus || featured);
 			</div>
 			<div class="posts-table-scroll">
 				<table>
-					<thead><tr><th>{text.the}</th><th>القسم</th><th>الحالة</th>{kind === 'post' && <th>النوع</th>}<th>المشاهدات</th><th>تاريخ الإنشاء</th><th><span class="sr-only">الإجراءات</span></th></tr></thead>
+					<thead><tr><th>{text.the}</th>{kind === 'post' && <th>القسم</th>}<th>الحالة</th>{kind === 'post' && <th>النوع</th>}<th>المشاهدات</th><th>تاريخ الإنشاء</th><th><span class="sr-only">الإجراءات</span></th></tr></thead>
 					<tbody>
 						{posts.map((post: any) => (
 							<tr>
 								<td>
 									<div class="posts-title-cell">
 										{post.imgSrc ? <img src={post.imgSrc} alt="" loading="lazy" /> : <span class="posts-document-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v5h4M9 13h6m-6 4h4" /></svg></span>}
-										<div><a href={`/dashboard/posts/${post.id}/edit`}>{post.title}</a><small>رقم {text.the}: {post.id}</small></div>
+										<div><a href={`${text.path}/${post.id}/edit`}>{post.title}</a><small>رقم {text.the}: {post.id}</small></div>
 									</div>
 								</td>
-								<td><span class="posts-category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 6h7l2 2h9v11H3V6Z" /></svg>{post.category?.name || 'غير مصنّف'}</span></td>
+								{kind === 'post' && <td><span class="posts-category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 6h7l2 2h9v11H3V6Z" /></svg>{post.category?.name || 'غير مصنّف'}</span></td>}
 								<td><span class={post.is_active ? 'posts-status is-active' : 'posts-status is-draft'}><i></i>{post.is_active ? 'منشور' : 'مسودة'}</span></td>
 								{kind === 'post' && <td>{post.is_featured ? <span class="posts-featured"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6-4.3-4.2 6-.9L12 3Z" /></svg>مميز</span> : <span class="posts-regular">عادي</span>}</td>}
 								<td><span class="posts-views"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>{post.views || post.views_count || 0}</span></td>
 								<td><time datetime={post.created_at}>{post.created_at ? new Date(post.created_at).toLocaleDateString('ar-EG') : '—'}</time></td>
 								<td>
 									<div class="posts-actions">
-										<a href={`/dashboard/posts/${post.id}/edit`} class="posts-action" aria-label={`تعديل ${post.title}`} title="تعديل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m4 20 4.3-1 9.9-9.9a2.1 2.1 0 0 0-3-3L5.3 16 4 20Zm9.8-12.5 3 3" /></svg></a>
+										<a href={`${text.path}/${post.id}/edit`} class="posts-action" aria-label={`تعديل ${post.title}`} title="تعديل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m4 20 4.3-1 9.9-9.9a2.1 2.1 0 0 0-3-3L5.3 16 4 20Zm9.8-12.5 3 3" /></svg></a>
 										<form method="post" action={`/api/dashboard/posts/${post.id}/toggle-status`}><input type="hidden" name="redirect_to" value={Astro.url.pathname + Astro.url.search} /><button type="submit" class="posts-action" aria-label={post.is_active ? 'تحويل إلى مسودة' : 'نشر'} title={post.is_active ? 'تحويل إلى مسودة' : 'نشر'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d={post.is_active ? 'M4 4l16 16M10.6 6.3A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a14 14 0 0 1-2.1 2.8M6.2 6.2C3.8 8 2.5 12 2.5 12S6 18 12 18c1.4 0 2.6-.3 3.7-.8M9.9 9.9a3 3 0 0 0 4.2 4.2' : 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'} /></svg></button></form>
 										<form method="post" action={`/api/dashboard/posts/${post.id}/delete`} data-confirm-delete><input type="hidden" name="redirect_to" value={Astro.url.pathname + Astro.url.search} /><button type="submit" class="posts-action is-delete" aria-label={`حذف ${post.title}`} title="حذف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16m-10 4v6m4-6v6m-7-10 .8 13h8.4L17 7m-7-3h4l1 3H9l1-3Z" /></svg></button></form>
 									</div>
@@ -114,11 +115,11 @@ const hasFilters = Boolean(search || categoryId || activeStatus || featured);
 				<article class="posts-mobile-card">
 					<div class="posts-mobile-head">
 						{post.imgSrc ? <img src={post.imgSrc} alt="" loading="lazy" /> : <span class="posts-document-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm7 0v5h4M9 13h6m-6 4h4" /></svg></span>}
-						<div><h2>{post.title}</h2><p>{post.category?.name || 'غير مصنّف'}</p></div>
+						<div><h2>{post.title}</h2>{kind === 'post' && <p>{post.category?.name || 'غير مصنّف'}</p>}</div>
 						<span class={post.is_active ? 'posts-status is-active' : 'posts-status is-draft'}><i></i>{post.is_active ? 'منشور' : 'مسودة'}</span>
 					</div>
 					<div class="posts-mobile-meta"><span>المشاهدات<strong>{post.views || post.views_count || 0}</strong></span>{kind === 'post' && <span>النوع<strong>{post.is_featured ? 'مميز' : 'عادي'}</strong></span>}<span>التاريخ<strong>{post.created_at ? new Date(post.created_at).toLocaleDateString('ar-EG') : '—'}</strong></span></div>
-					<div class="posts-mobile-actions"><a href={`/dashboard/posts/${post.id}/edit`}>تعديل</a><form method="post" action={`/api/dashboard/posts/${post.id}/toggle-status`}><input type="hidden" name="redirect_to" value={Astro.url.pathname + Astro.url.search} /><button type="submit">{post.is_active ? 'تحويل لمسودة' : 'نشر'}</button></form><form method="post" action={`/api/dashboard/posts/${post.id}/delete`} data-confirm-delete><input type="hidden" name="redirect_to" value={Astro.url.pathname + Astro.url.search} /><button type="submit" class="is-delete">حذف</button></form></div>
+					<div class="posts-mobile-actions"><a href={`${text.path}/${post.id}/edit`}>تعديل</a><form method="post" action={`/api/dashboard/posts/${post.id}/toggle-status`}><input type="hidden" name="redirect_to" value={Astro.url.pathname + Astro.url.search} /><button type="submit">{post.is_active ? 'تحويل لمسودة' : 'نشر'}</button></form><form method="post" action={`/api/dashboard/posts/${post.id}/delete`} data-confirm-delete><input type="hidden" name="redirect_to" value={Astro.url.pathname + Astro.url.search} /><button type="submit" class="is-delete">حذف</button></form></div>
 				</article>
 			))}
 			{posts.length === 0 && <div class="posts-empty"><h3>لا توجد {text.plural} مطابقة</h3><p>جرّب تغيير عبارة البحث أو خيارات التصفية.</p></div>}

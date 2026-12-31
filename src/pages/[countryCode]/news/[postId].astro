@@ -1,0 +1,19 @@
+---
+import PostDetail from '../../../components/PostDetail.astro';
+import { apiFetch, applyNotFoundStatus } from '../../../lib/api';
+
+const postId = Astro.params.postId!;
+const countryId = Astro.locals.countryId;
+const [result, settingsResult, seoResult] = await Promise.all([
+	apiFetch<any>(`/posts/${postId}`, { countryId }),
+	apiFetch<Record<string, string>>('/front/settings', { countryId }),
+	apiFetch<any>(`/seo/post/${postId}`, { countryId }),
+]);
+// Only news lives here.
+if (result.ok && result.data && result.data.kind !== 'news') {
+	return Astro.redirect(`/${Astro.locals.countryCode}/posts/${result.data.id}${Astro.url.search}`, 301);
+}
+if (!result.ok || !result.data) applyNotFoundStatus(Astro, result);
+---
+
+<PostDetail postId={postId} result={result} settingsResult={settingsResult} seoResult={seoResult} />

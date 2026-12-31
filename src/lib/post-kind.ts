@@ -1,7 +1,7 @@
 /**
- * News are posts with `kind: 'news'` in the backend. They have their own list on the
- * site and in the dashboard, and share the editor, the detail page and the URL
- * (/{countryCode}/posts/{id}) with posts, so each item has one address only.
+ * News is stored in the posts table with `kind: 'news'`, but is separate everywhere a person
+ * sees it: its own list, its own address (/{countryCode}/news/{id}) and no sections. Opening
+ * an item at the other kind's address redirects to the right one.
  */
 export type PostKind = 'post' | 'news';
 
@@ -28,3 +28,11 @@ export const POST_KIND_TEXT = {
 		titleHint: 'مثال: الوزارة تعلن مواعيد امتحانات الفصل الثاني',
 	},
 } as const;
+
+/** Public address of a post or a news item. */
+export const postPath = (countryCode: string, item: { id: number | string; kind?: unknown }) =>
+	`/${countryCode}/${postKind(item.kind) === 'news' ? 'news' : 'posts'}/${item.id}`;
+
+/** Dashboard address for editing it. */
+export const postEditPath = (item: { id: number | string; kind?: unknown }) =>
+	`${POST_KIND_TEXT[postKind(item.kind)].path}/${item.id}/edit`;

@@ -1,0 +1,36 @@
+---
+import DashboardLayout from '../../../../layouts/DashboardLayout.astro';
+import DashboardAlert from '../../../../components/ui/DashboardAlert.astro';
+import PostForm from '../../../../components/dashboard/PostForm.astro';
+import { postEditPath, postKind } from '../../../../lib/post-kind';
+import { requireDashboard } from '../../../../lib/auth';
+import { apiFetch } from '../../../../lib/api';
+
+const guard = await requireDashboard(Astro, 'manage posts');
+if ('redirect' in guard) return guard.redirect;
+const { user } = guard;
+
+const { id } = Astro.params;
+const auth = { countryId: Astro.locals.countryId, cookieHeader: `token=${Astro.cookies.get('token')?.value}` };
+const [postResult, seoResult] = await Promise.all([
+	apiFetch<any>(`/dashboard/posts/${id}`, {
+		...auth,
+	}),
+	apiFetch<any>(`/dashboard/seo/metadata/post/${id}`, auth),
+]);
+const post = postResult.data;
+if (post && postKind(post.kind) !== 'news') {
+	return Astro.redirect(`${postEditPath(post)}${Astro.url.search}`);
+}
+---
+
+<DashboardLayout title="تعديل الخبر" user={user} activePath="/dashboard/news">
+	<DashboardAlert />
+	{
+		!postResult.ok || !post ? (
+			<p class="text-red-600 dark:text-red-400">{postResult.ok ? 'الخبر غير موجود.' : postResult.message}</p>
+		) : (
+			<PostForm post={post} seo={seoResult.data} countryId={Astro.locals.countryId} />
+		)
+	}
+</DashboardLayout>

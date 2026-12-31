@@ -22,8 +22,8 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 	const alt = String(incoming.get('alt') || '').trim() || title;
 	const isActiveValue = String(incoming.get('is_active') ?? 'false').toLowerCase();
 
-	// 0 tells the backend that news has no section (or no longer has one).
-	const categoryId = String(incoming.get('category_id') || '') || (kind === 'news' ? '0' : '');
+	// News has no sections; 0 also clears one that an older version of the form saved.
+	const categoryId = kind === 'news' ? '0' : String(incoming.get('category_id') || '');
 	const forward = new FormData();
 	forward.set('kind', kind);
 	forward.set('category_id', categoryId);
@@ -44,7 +44,7 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 	}
 
 	if (!forward.get('title') || !forward.get('content') || !categoryId) {
-		const back = isEdit ? `/dashboard/posts/${id}/edit` : `${text.path}/new`;
+		const back = isEdit ? `${text.path}/${id}/edit` : `${text.path}/new`;
 		return redirect(`${back}?error=${encodeURIComponent(kind === 'news' ? 'يرجى تعبئة العنوان والمحتوى' : 'يرجى تعبئة العنوان والمحتوى والقسم')}`);
 	}
 
@@ -57,7 +57,7 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 	const json: any = await res.json().catch(() => null);
 
 	if (!res.ok || !json?.success) {
-		const back = isEdit ? `/dashboard/posts/${id}/edit` : `${text.path}/new`;
+		const back = isEdit ? `${text.path}/${id}/edit` : `${text.path}/new`;
 		return redirect(`${back}?error=${encodeURIComponent(json?.message || `تعذّر حفظ ${text.the}`)}`);
 	}
 
