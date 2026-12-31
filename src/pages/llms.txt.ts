@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 	const countryContent = await Promise.all(COUNTRIES.map(async (country) => {
 		const [articles, posts] = await Promise.all([
 			apiFetch<any[]>('/articles', { countryId: country.id, params: { page: 1, per_page: 50 } }),
-			apiFetch<any[]>('/posts', { countryId: country.id, params: { page: 1, per_page: 50 } }),
+			apiFetch<any[]>('/posts', { countryId: country.id, params: { kind: 'all', page: 1, per_page: 50 } }),
 		]);
 		return { country, articles: articles.data || [], posts: posts.data || [] };
 	}));

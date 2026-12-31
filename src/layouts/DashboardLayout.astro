@@ -16,10 +16,12 @@ interface Props {
 	title: string;
 	user: AuthUser;
 	description?: string;
+	/** The menu item to mark when the page's own address is not under it. */
+	activePath?: string;
 }
 
 const { title, user, description } = Astro.props;
-const pathname = Astro.url.pathname;
+const pathname = Astro.props.activePath ?? Astro.url.pathname;
 const hasNavPermission = (permission: DashboardNavItem['permission']) => !permission || (Array.isArray(permission)
 	? permission.some((name) => hasPermission(user, name))
 	: hasPermission(user, permission));

@@ -8,6 +8,7 @@ import SectionWrapper from '../components/SectionWrapper.astro';
 import HomeClassDirectory from '../components/HomeClassDirectory.astro';
 import CategoryCard from '../components/ui/CategoryCard.astro';
 import ArticleCard from '../components/ui/ArticleCard.astro';
+import PostCard from '../components/ui/PostCard.astro';
 import AdSensePlacement from '../components/AdSensePlacement.astro';
 import EmptyState from '../components/ui/EmptyState.astro';
 import ErrorState from '../components/ui/ErrorState.astro';
@@ -17,6 +18,7 @@ import { getCountryById } from '../lib/countries';
 interface HomeData {
 	articles: any[];
 	posts: any[];
+	news?: any[];
 	featured_posts: any[];
 	categories: any[];
 	classes: any[];
@@ -30,6 +32,7 @@ const home = await apiFetch<HomeData>('/home', { countryId });
 const classes = home.data?.classes ?? [];
 const categories = home.data?.categories ?? [];
 const articles = (home.data?.articles ?? []).slice(0, 6);
+const news = home.data?.news ?? [];
 const settings = home.data?.settings ?? {};
 const adsenseClient = settings.adsense_client?.trim() ?? '';
 const hasHomeContent = home.ok && (classes.length > 0 || categories.length > 0 || articles.length > 0);
@@ -113,6 +116,21 @@ const showHomeAd2 = hasHomeContent && validAdsenseClient && (hasValidAdConfig(se
 		</SectionWrapper>
 
 		<SchoolPromo />
+
+		{news.length > 0 && (
+			<SectionWrapper
+				title="آخر الأخبار التعليمية"
+				subtitle="مواعيد وقرارات ونتائج تهم الطلبة والمعلمين وأولياء الأمور"
+				linkText="كل الأخبار"
+				linkUrl={`/${countryCode}/news`}
+			>
+				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+					{news.map((item: any, i: number) => (
+						<PostCard post={item} href={`/${countryCode}/posts/${item.id}`} index={i} />
+					))}
+				</div>
+			</SectionWrapper>
+		)}
 
 		{/* Articles Section - Top Colored Border Cards */}
 		<SectionWrapper

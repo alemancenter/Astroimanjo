@@ -40,5 +40,7 @@ export function resolveNotificationTarget(value: unknown, countryCode: string, o
 	if (/^\/dashboard\/articles\/?$/i.test(path)) return `/${code}/articles`;
 	if (/^\/dashboard\/posts\/?$/i.test(path)) return `/${code}/posts`;
 
+	if (/^\/dashboard\/news\/?$/i.test(path)) return `/${code}/news`;
+
 	return `${path}${parsed.search}${parsed.hash}`;
 }

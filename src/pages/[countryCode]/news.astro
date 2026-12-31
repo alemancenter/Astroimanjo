@@ -1,0 +1,53 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/content-pages.css';
+import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
+import PostCard from '../../components/ui/PostCard.astro';
+import Pagination from '../../components/ui/Pagination.astro';
+import EmptyState from '../../components/ui/EmptyState.astro';
+import ErrorState from '../../components/ui/ErrorState.astro';
+import { apiFetch, applyListStatus } from '../../lib/api';
+
+const countryCode = Astro.locals.countryCode!;
+const params = Astro.url.searchParams;
+const q = params.get('search') || '';
+const page = Math.max(1, Number(params.get('page')) || 1);
+
+const result = await apiFetch<any[]>('/posts', {
+	countryId: Astro.locals.countryId,
+	params: { kind: 'news', search: q || undefined, page, per_page: 12 },
+});
+const news = Array.isArray(result.data) ? result.data : [];
+const meta = result.meta;
+applyListStatus(Astro, result);
+---
+
+<Layout title="الأخبار التعليمية" description="آخر الأخبار التعليمية: مواعيد الامتحانات والنتائج والقرارات التي تهم الطلبة والمعلمين وأولياء الأمور." hreflangSafe noindex={!!q}>
+	<Breadcrumbs items={[{ label: 'الأخبار' }]} />
+
+	<div class="page-shell">
+		<header class="page-heading"><span class="page-eyebrow">على اطلاع دائم</span><h1 class="page-title">الأخبار التعليمية</h1><p class="page-description">مواعيد الامتحانات والنتائج والقرارات التي تهم الطلبة والمعلمين وأولياء الأمور.</p></header>
+
+		<form method="get" class="surface-card mb-10 flex flex-wrap gap-3 p-4 sm:p-5" aria-label="البحث في الأخبار">
+			<input type="text" name="search" value={q} placeholder="ابحث في الأخبار..." aria-label="البحث في الأخبار" class="form-control min-w-[220px] flex-1" />
+			<button type="submit" class="btn-primary">بحث</button>
+		</form>
+
+		{
+			!result.ok ? (
+				<ErrorState message={result.message} />
+			) : news.length > 0 ? (
+				<>
+					<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+						{news.map((item: any, i: number) => (
+							<PostCard post={item} href={`/${countryCode}/posts/${item.id}`} index={i} />
+						))}
+					</div>
+					{meta && <Pagination currentPage={meta.current_page} lastPage={meta.last_page} url={Astro.url} />}
+				</>
+			) : (
+				<EmptyState message={q ? 'لم يتم العثور على أخبار مطابقة.' : 'لا توجد أخبار منشورة حالياً.'} />
+			)
+		}
+	</div>
+</Layout>

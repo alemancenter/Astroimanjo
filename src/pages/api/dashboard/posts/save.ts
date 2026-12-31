@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { apiRawFetch } from '../../../../lib/api';
 import { generateMetaDescription, generateKeywords } from '../../../../lib/seo-autofill';
+import { POST_KIND_TEXT, postKind } from '../../../../lib/post-kind';
 import { seoPayloadFromForm } from '../../../../lib/iman-seo';
 
 export const prerender = false;
@@ -10,6 +11,8 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 	if (!token) return redirect(`/login?redirect_to=${encodeURIComponent('/dashboard/posts')}`);
 
 	const incoming = await request.formData();
+	const kind = postKind(incoming.get('kind'));
+	const text = POST_KIND_TEXT[kind];
 	const id = String(incoming.get('id') || '');
 	const isEdit = !!id;
 	const title = String(incoming.get('title') || '').trim();
@@ -19,8 +22,11 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 	const alt = String(incoming.get('alt') || '').trim() || title;
 	const isActiveValue = String(incoming.get('is_active') ?? 'false').toLowerCase();
 
+	// 0 tells the backend that news has no section (or no longer has one).
+	const categoryId = String(incoming.get('category_id') || '') || (kind === 'news' ? '0' : '');
 	const forward = new FormData();
-	forward.set('category_id', String(incoming.get('category_id') || ''));
+	forward.set('kind', kind);
+	forward.set('category_id', categoryId);
 	forward.set('title', title);
 	forward.set('content', content);
 	forward.set('alt', alt);
@@ -37,9 +43,9 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 		if (attachment instanceof File && attachment.size > 0) forward.append('attachments', attachment);
 	}
 
-	if (!forward.get('title') || !forward.get('content') || !forward.get('category_id')) {
-		const back = isEdit ? `/dashboard/posts/${id}/edit` : '/dashboard/posts/new';
-		return redirect(`${back}?error=${encodeURIComponent('يرجى تعبئة العنوان والمحتوى والقسم')}`);
+	if (!forward.get('title') || !forward.get('content') || !categoryId) {
+		const back = isEdit ? `/dashboard/posts/${id}/edit` : `${text.path}/new`;
+		return redirect(`${back}?error=${encodeURIComponent(kind === 'news' ? 'يرجى تعبئة العنوان والمحتوى' : 'يرجى تعبئة العنوان والمحتوى والقسم')}`);
 	}
 
 	const res = await apiRawFetch(isEdit ? `/dashboard/posts/${id}` : '/dashboard/posts', {
@@ -51,8 +57,8 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 	const json: any = await res.json().catch(() => null);
 
 	if (!res.ok || !json?.success) {
-		const back = isEdit ? `/dashboard/posts/${id}/edit` : '/dashboard/posts/new';
-		return redirect(`${back}?error=${encodeURIComponent(json?.message || 'تعذّر حفظ المنشور')}`);
+		const back = isEdit ? `/dashboard/posts/${id}/edit` : `${text.path}/new`;
+		return redirect(`${back}?error=${encodeURIComponent(json?.message || `تعذّر حفظ ${text.the}`)}`);
 	}
 
 	let seoWarning = '';
@@ -67,10 +73,10 @@ export const POST: APIRoute = async ({ request, cookies, locals, redirect, cache
 		}).catch(() => null);
 		if (!seoRes?.ok) {
 			const seoJson: any = await seoRes?.json().catch(() => null);
-			seoWarning += (seoWarning ? ' ' : '') + (seoJson?.message || 'حُفظ المنشور، لكن تعذّر حفظ إعدادات SEO');
+			seoWarning += (seoWarning ? ' ' : '') + (seoJson?.message || `حُفظ ${text.the}، لكن تعذّر حفظ إعدادات SEO`);
 		}
 	}
 
 	await cache.invalidate({ tags: ['posts'] }).catch(() => undefined);
-	return redirect(seoWarning ? `/dashboard/posts?success=1&seo_warning=${encodeURIComponent(seoWarning)}` : '/dashboard/posts?success=1');
+	return redirect(seoWarning ? `${text.path}?success=1&seo_warning=${encodeURIComponent(seoWarning)}` : `${text.path}?success=1`);
 };

@@ -23,7 +23,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 	const blocks = (await Promise.all(COUNTRIES.map(async (country) => {
 		const [articles, posts] = await Promise.all([
 			apiFetch<any[]>('/articles', { countryId: country.id, params: { page: 1, per_page: 100 } }),
-			apiFetch<any[]>('/posts', { countryId: country.id, params: { page: 1, per_page: 100 } }),
+			apiFetch<any[]>('/posts', { countryId: country.id, params: { kind: 'all', page: 1, per_page: 100 } }),
 		]);
 		return [
 			...(articles.data || []).map((item: any) => ({ country: country.name, title: item.title, url: `${origin}/${country.code}/lesson/articles/${item.id}`, description: item.meta_description || clean(item.content).slice(0, 300) })),

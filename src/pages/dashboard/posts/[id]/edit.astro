@@ -2,6 +2,7 @@
 import DashboardLayout from '../../../../layouts/DashboardLayout.astro';
 import DashboardAlert from '../../../../components/ui/DashboardAlert.astro';
 import PostForm from '../../../../components/dashboard/PostForm.astro';
+import { POST_KIND_TEXT, postKind } from '../../../../lib/post-kind';
 import { requireDashboard } from '../../../../lib/auth';
 import { apiFetch, apiFetchList } from '../../../../lib/api';
 
@@ -19,9 +20,10 @@ const [postResult, { items: categories }, seoResult] = await Promise.all([
 	apiFetch<any>(`/dashboard/seo/metadata/post/${id}`, auth),
 ]);
 const post = postResult.data;
+const text = POST_KIND_TEXT[postKind(post?.kind)];
 ---
 
-<DashboardLayout title="تعديل منشور" user={user}>
+<DashboardLayout title={`تعديل ${text.the}`} user={user} activePath={text.path}>
 	<DashboardAlert />
 	{
 		!postResult.ok || !post ? (

@@ -9,6 +9,7 @@ interface Props {
 	legacyKeywords?: string;
 	imageAlt?: string;
 	includeImageAlt?: boolean;
+	defaultSchemaType?: string;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
 	legacyKeywords = '',
 	imageAlt = '',
 	includeImageAlt = false,
+	defaultSchemaType = contentType === 'post' ? 'BlogPosting' : 'Article',
 } = Astro.props;
 // Seed the SEO-only fields from the content's own taxonomy ONLY on first setup
 // (no saved SEO row yet). Re-seeding after every save creates a stale copy that
@@ -28,7 +30,6 @@ const focusKeyword = seo?.focus_keyword || (seoConfigured ? '' : legacyKeywords.
 const additionalKeywords = seo?.additional_keywords || (seoConfigured ? '' : legacyKeywords);
 const schemaJSON = typeof seo?.schema_json === 'string' ? seo.schema_json : seo?.schema_json ? JSON.stringify(seo.schema_json, null, 2) : '';
 const score = Number(seo?.score || 0);
-const defaultSchemaType = contentType === 'post' ? 'BlogPosting' : 'Article';
 ---
 
 <div class="iman-seo" data-iman-seo data-content-type={contentType} data-content-id={contentId || ''}>
