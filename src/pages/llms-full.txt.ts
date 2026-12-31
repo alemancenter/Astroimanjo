@@ -1,3 +1,4 @@
+import { postPath } from '../lib/post-kind';
 import type { APIRoute } from 'astro';
 import { apiFetch } from '../lib/api';
 import { COUNTRIES, DEFAULT_COUNTRY_ID } from '../lib/countries';
@@ -27,7 +28,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 		]);
 		return [
 			...(articles.data || []).map((item: any) => ({ country: country.name, title: item.title, url: `${origin}/${country.code}/lesson/articles/${item.id}`, description: item.meta_description || clean(item.content).slice(0, 300) })),
-			...(posts.data || []).map((item: any) => ({ country: country.name, title: item.title, url: `${origin}/${country.code}/posts/${item.id}`, description: item.meta_description || clean(item.content).slice(0, 300) })),
+			...(posts.data || []).map((item: any) => ({ country: country.name, title: item.title, url: `${origin}${postPath(country.code, item)}`, description: item.meta_description || clean(item.content).slice(0, 300) })),
 		];
 	}))).flat();
 	const lines = [

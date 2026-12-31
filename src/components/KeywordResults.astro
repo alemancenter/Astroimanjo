@@ -1,4 +1,5 @@
 ---
+import { postPath } from '../lib/post-kind';
 // Shared body for the two live keyword URL forms (identical content either way):
 //   /{cc}/lesson/articles/keyword/{keyword}
 //   /{cc}/posts/keyword/{keyword}
@@ -49,7 +50,7 @@ const posts = data?.posts?.data ?? [];
 						<h2 class="mb-6 text-xl font-extrabold text-graphite-950 dark:text-white">المنشورات</h2>
 						<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 							{posts.map((post: any, i: number) => (
-								<PostCard post={post} href={`/${countryCode}/posts/${post.id}`} index={i} />
+								<PostCard post={post} href={postPath(countryCode, post)} index={i} />
 							))}
 						</div>
 					</div>

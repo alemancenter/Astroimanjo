@@ -31,6 +31,9 @@ export function resolveNotificationTarget(value: unknown, countryCode: string, o
 	const post = path.match(/^\/dashboard\/posts\/(?:edit\/)?(\d+)(?:\/edit)?\/?$/i);
 	if (post) return `/${code}/posts/${post[1]}`;
 
+	const newsItem = path.match(/^\/dashboard\/news\/(\d+)\/edit\/?$/i);
+	if (newsItem) return `/${code}/news/${newsItem[1]}`;
+
 	if (/^\/dashboard\/messages\/?$/i.test(path)) {
 		return parsed.searchParams.get('tab') === 'contact'
 			? '/dashboard/contact-messages'

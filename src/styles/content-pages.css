@@ -11,6 +11,7 @@
 @source "../components/ArticleComments.astro";
 @source "../components/AdSensePlacement.astro";
 @source "../components/KeywordResults.astro";
+@source "../components/PostDetail.astro";
 @source "../components/ui/ArticleCard.astro";
 @source "../components/ui/Breadcrumbs.astro";
 @source "../components/ui/CategoryCard.astro";

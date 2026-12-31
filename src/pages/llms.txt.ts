@@ -1,3 +1,4 @@
+import { postPath } from '../lib/post-kind';
 import type { APIRoute } from 'astro';
 import { apiFetch } from '../lib/api';
 import { COUNTRIES, DEFAULT_COUNTRY_ID } from '../lib/countries';
@@ -33,7 +34,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 		...countryContent.flatMap(({ country, articles, posts }) => [
 			`## أحدث محتوى ${country.name}`,
 			...articles.map((item: any) => `- [${markdownLabel(item.title)}](${origin}/${country.code}/lesson/articles/${item.id})`),
-			...posts.map((item: any) => `- [${markdownLabel(item.title)}](${origin}/${country.code}/posts/${item.id})`),
+			...posts.map((item: any) => `- [${markdownLabel(item.title)}](${origin}${postPath(country.code, item)})`),
 			'',
 		]),
 	];

@@ -1,4 +1,5 @@
 ---
+import { postPath } from '../../lib/post-kind';
 // General site search — /search?q=...&type=... — matches the legacy URL scheme still
 // referenced by old inbound links/search-engine index entries. `type` maps to a file
 // category slug (see lib/subject-categories.ts, e.g. "plan" -> study plans) and narrows
@@ -114,7 +115,7 @@ const totalResults = articles.length + posts.length;
 							<h2 class="mb-6 text-xl font-extrabold text-graphite-950 dark:text-white">المنشورات والأخبار</h2>
 							<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 								{posts.map((post: any, i: number) => (
-									<PostCard post={post} href={`/${countryCode}/posts/${post.id}`} index={i} />
+									<PostCard post={post} href={postPath(countryCode, post)} index={i} />
 								))}
 							</div>
 						</div>

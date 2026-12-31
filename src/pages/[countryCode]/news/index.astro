@@ -1,12 +1,13 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import '../../styles/content-pages.css';
-import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
-import PostCard from '../../components/ui/PostCard.astro';
-import Pagination from '../../components/ui/Pagination.astro';
-import EmptyState from '../../components/ui/EmptyState.astro';
-import ErrorState from '../../components/ui/ErrorState.astro';
-import { apiFetch, applyListStatus } from '../../lib/api';
+import { postPath } from '../../../lib/post-kind';
+import Layout from '../../../layouts/Layout.astro';
+import '../../../styles/content-pages.css';
+import Breadcrumbs from '../../../components/ui/Breadcrumbs.astro';
+import PostCard from '../../../components/ui/PostCard.astro';
+import Pagination from '../../../components/ui/Pagination.astro';
+import EmptyState from '../../../components/ui/EmptyState.astro';
+import ErrorState from '../../../components/ui/ErrorState.astro';
+import { apiFetch, applyListStatus } from '../../../lib/api';
 
 const countryCode = Astro.locals.countryCode!;
 const params = Astro.url.searchParams;
@@ -40,7 +41,7 @@ applyListStatus(Astro, result);
 				<>
 					<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 						{news.map((item: any, i: number) => (
-							<PostCard post={item} href={`/${countryCode}/posts/${item.id}`} index={i} />
+							<PostCard post={item} href={postPath(countryCode, item)} index={i} />
 						))}
 					</div>
 					{meta && <Pagination currentPage={meta.current_page} lastPage={meta.last_page} url={Astro.url} />}

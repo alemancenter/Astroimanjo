@@ -3,16 +3,13 @@ import DashboardLayout from '../../../layouts/DashboardLayout.astro';
 import DashboardAlert from '../../../components/ui/DashboardAlert.astro';
 import PostForm from '../../../components/dashboard/PostForm.astro';
 import { requireDashboard } from '../../../lib/auth';
-import { apiFetchList } from '../../../lib/api';
 
 const guard = await requireDashboard(Astro, 'manage posts');
 if ('redirect' in guard) return guard.redirect;
 const { user } = guard;
-
-const { items: categories } = await apiFetchList<any>('/categories', { countryId: Astro.locals.countryId });
 ---
 
 <DashboardLayout title="خبر جديد" user={user}>
 	<DashboardAlert />
-	<PostForm kind="news" categories={categories} countryId={Astro.locals.countryId} />
+	<PostForm kind="news" countryId={Astro.locals.countryId} />
 </DashboardLayout>
