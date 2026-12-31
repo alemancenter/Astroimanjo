@@ -5,6 +5,7 @@ import SubjectCategoryDetail from '../../../../../../../components/SubjectCatego
 import ErrorState from '../../../../../../../components/ui/ErrorState.astro';
 import { apiFetch, applyNotFoundStatus } from '../../../../../../../lib/api';
 import { getSubjectFileCategory } from '../../../../../../../lib/subject-categories';
+import { buildTestsPageSeo } from '../../../../../../../lib/tests-page-seo';
 
 const { subjectId, semesterId, categoryId } = Astro.params;
 const countryCode = Astro.locals.countryCode!;
@@ -40,8 +41,19 @@ const isValid = semestersResult.ok && subject && semester && category;
 // subject/semester/category simply doesn't match anything correctly falls back to a plain,
 // cacheable 404; an actual failed call (5xx/timeout) maps to 502/503 and skips the cache.
 if (!isValid) applyNotFoundStatus(Astro, semestersResult);
-const pageTitle = isValid ? `${category.label} - ${subject.subject_name}` : 'التصنيف غير موجود';
-const description = isValid ? `ملفات ${category.label} لمادة ${subject.subject_name} - ${semester.semester_name}.` : undefined;
+const articles: any[] = Array.isArray(articlesResult.data) ? articlesResult.data : [];
+const testsSeo = isValid && category.key === 'tests'
+	? buildTestsPageSeo({
+			countryCode,
+			subjectName: subject.subject_name,
+			semesterName: semester.semester_name,
+			gradeName: classResult.data?.grade_name,
+			articleTitles: articles.map((article: any) => String(article?.title || '')),
+			page,
+		})
+	: null;
+const pageTitle = testsSeo ? testsSeo.title : isValid ? `${category.label} - ${subject.subject_name}` : 'التصنيف غير موجود';
+const description = testsSeo ? testsSeo.description : isValid ? `ملفات ${category.label} لمادة ${subject.subject_name} - ${semester.semester_name}.` : undefined;
 ---
 
 <Layout title={pageTitle} description={description} noindex={!isValid}>
@@ -52,7 +64,9 @@ const description = isValid ? `ملفات ${category.label} لمادة ${subject
 			semester={semester}
 			schoolClass={classResult.data}
 			category={category}
-			articles={Array.isArray(articlesResult.data) ? articlesResult.data : []}
+			heading={testsSeo?.heading}
+			intro={testsSeo?.description}
+			articles={articles}
 			articlesOk={articlesResult.ok}
 			articlesMessage={articlesResult.message}
 			currentPage={page}
