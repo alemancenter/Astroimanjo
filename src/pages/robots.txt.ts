@@ -22,6 +22,7 @@ const DEFAULT_ROBOTS = [
 	'Disallow: /register',
 	'Disallow: /forgot-password',
 	'Disallow: /reset-password',
+	'Disallow: /verify-email/',
 	'Disallow: /maintenance',
 ].join('\n');
 

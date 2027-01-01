@@ -1,0 +1,53 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import '../../../styles/auth-pages.css';
+import AuthShell from '../../../components/ui/AuthShell.astro';
+import { apiFetch } from '../../../lib/api';
+
+export const prerender = false;
+
+// The activation email links here. The address holds a one-time token.
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const { id = '', token = '' } = Astro.params;
+const wellFormed = /^[1-9]\d{0,18}$/.test(id) && /^[A-Za-z0-9_-]{16,256}$/.test(token);
+
+const result = wellFormed
+	? await apiFetch(`/auth/email/verify/${id}/${token}`, { countryId: Astro.locals.countryId })
+	: null;
+
+const verified = result?.ok === true;
+// Only a rejected link is a bad link. A busy or unreachable server keeps the link usable.
+const retry = !!result && !result.ok && (result.status === 0 || result.status === 429 || result.status >= 500);
+const signedIn = Boolean(Astro.cookies.get('token')?.value);
+
+if (!verified) Astro.response.status = retry ? 503 : 400;
+---
+
+<Layout title="تفعيل البريد الإلكتروني" description="تأكيد البريد الإلكتروني لحسابك." noindex>
+	<AuthShell title="تفعيل البريد الإلكتروني" eyebrow="تأمين الحساب" description="نؤكد بريدك حتى تتمكن من استخدام حسابك كاملاً.">
+		{verified ? (
+			<div class="space-y-6">
+				<div class="alert-success" role="status">
+					<svg viewBox="0 0 24 24" class="mt-0.5 size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+					<div><strong class="block">بريدك مفعّل</strong><span>يمكنك الآن استخدام حسابك في الموقع والتطبيق.</span></div>
+				</div>
+				<a href={signedIn ? '/account' : '/login'} class="btn-primary w-full">{signedIn ? 'الانتقال إلى حسابي' : 'تسجيل الدخول'}</a>
+			</div>
+		) : retry ? (
+			<div class="space-y-5">
+				<div class="alert-error" role="alert">تعذر التفعيل الآن. رابطك ما زال صالحاً، فانتظر قليلاً ثم أعد المحاولة.</div>
+				<a href={Astro.url.pathname} class="btn-primary w-full">إعادة المحاولة</a>
+			</div>
+		) : (
+			<div class="space-y-5">
+				<div class="alert-error" role="alert">رابط التفعيل غير صالح أو انتهت صلاحيته. اطلب رسالة تفعيل جديدة وافتح أحدث رابط يصلك.</div>
+				{signedIn ? (
+					<form method="post" action="/api/auth/resend-verification"><button type="submit" class="btn-primary w-full">إرسال رسالة تفعيل جديدة</button></form>
+				) : (
+					<a href="/login" class="btn-primary w-full">سجّل الدخول لطلب رسالة جديدة</a>
+				)}
+			</div>
+		)}
+	</AuthShell>
+</Layout>
