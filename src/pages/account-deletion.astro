@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/static-pages.css';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import ProseContainer from '../components/ui/ProseContainer.astro';
+import { getSiteContactInfo } from '../lib/site-contact';
+
+export const prerender = true;
+
+const { contactEmail } = await getSiteContactInfo(Astro);
+const mailLink = `mailto:${contactEmail}?subject=${encodeURIComponent('طلب حذف الحساب')}`;
+---
+
+<Layout title="حذف الحساب" description="طريقة حذف حسابك في موقع وتطبيق الإيمان التعليمي، وما يُحذف من بياناتك.">
+	<Breadcrumbs items={[{ label: 'حذف الحساب' }]} />
+	<ProseContainer title="حذف الحساب" description="حسابك في موقع وتطبيق «الإيمان التعليمي» واحد، وحذفه من أحدهما يحذفه من الاثنين." lastUpdated="1 يناير 2027" eyebrow="الخصوصية وحماية البيانات">
+		<h2>من داخل التطبيق</h2>
+		<ol>
+			<li>افتح تطبيق «الإيمان التعليمي» وسجّل الدخول.</li>
+			<li>اختر «حسابي» ثم «حذف الحساب».</li>
+			<li>أكّد بكلمة المرور، أو برمز يصل إلى بريدك إذا كنت تدخل عبر Google أو Facebook.</li>
+		</ol>
+
+		<h2>من الموقع</h2>
+		<p>إذا كانت لحسابك كلمة مرور، سجّل الدخول وافتح <a href="/account">صفحة حسابي</a> ثم اختر «حذف الحساب».</p>
+
+		<h2>بالبريد الإلكتروني</h2>
+		<p>إذا لم يكن التطبيق لديك، أو لم تستطع الدخول، أرسل طلبك من البريد المسجل في حسابك إلى <a href={mailLink}>{contactEmail}</a> بعنوان «طلب حذف الحساب». قد نطلب ما يثبت أنك صاحب الحساب، ونرد خلال 30 يومًا.</p>
+
+		<h2>ما يُحذف</h2>
+		<ul>
+			<li>بيانات الحساب: الاسم والبريد الإلكتروني وكلمة المرور وصورة الملف الشخصي.</li>
+			<li>تعليقاتك والتفاعلات المرتبطة بها.</li>
+			<li>جلسات الدخول، وقائمة الحظر، والبلاغات التي أرسلتها، ورسائلك وإشعاراتك.</li>
+			<li>بيانات المعلم ومحفوظاته وما ولّدته بأداة الذكاء الاصطناعي.</li>
+		</ul>
+
+		<h2>ما يبقى</h2>
+		<ul>
+			<li>سجلات طلبات الاشتراك المدفوعة لأغراض المحاسبة، بعد إزالة اسم الدافع ورقم هاتفه.</li>
+			<li>قد تبقى نسخ في السجلات التقنية والنسخ الاحتياطية لمدة محدودة قبل زوالها.</li>
+			<li>الملفات التي نزلتها تبقى على جهازك إلى أن تحذفها.</li>
+		</ul>
+		<p>الحذف نهائي ولا يمكن التراجع عنه. لمزيد من التفاصيل راجع <a href="/privacy-policy">سياسة الخصوصية</a>.</p>
+	</ProseContainer>
+</Layout>
