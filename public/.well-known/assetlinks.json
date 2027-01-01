@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.imanjo.app",
+      "sha256_cert_fingerprints": [
+        "11:C4:8E:D3:4B:87:7D:BC:A4:22:3A:C5:A1:71:BF:E3:CF:FD:FA:98:8F:84:71:E3:2C:DB:0B:37:61:88:B7:7C",
+        "63:6B:BB:2C:8B:54:65:54:B2:8A:F7:9E:14:DA:D9:69:AB:DB:7B:E7:EC:C1:22:DE:B9:4C:D9:99:B2:B7:F9:0C",
+        "6F:4E:C8:73:C9:1E:DE:AD:5D:F3:B7:A4:C8:18:19:6E:00:5F:20:97:B9:CD:49:1D:06:94:BC:B7:0F:BA:E8:4A"
+      ]
+    }
+  }
+]
